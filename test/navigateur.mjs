@@ -1,15 +1,20 @@
 /* Ouvre Norrsken et vérifie qu'il démarre vraiment.
    node test/navigateur.mjs
-   Nécessite Playwright (déjà présent dans l'environnement de vérification). */
+   Nécessite Playwright : npm install playwright */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
+import os from 'node:os';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire('/workspace/package.json');
-const { chromium } = require('playwright');
+let chromium;
+try {
+  ({ chromium } = await import('playwright'));
+} catch {
+  console.error('Playwright manque. Installe-le, puis relance : npm install playwright');
+  process.exit(1);
+}
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 
@@ -60,7 +65,7 @@ try {
   if (!/Piano|queue|droit|Tines/i.test(piano)) faut.push('section Piano vide');
   if (bad.length) faut.push('réponses ' + bad.join(', '));
   if (erreurs.length) faut.push('erreurs ' + erreurs.join(' | '));
-  await page.screenshot({ path: '/workspace/screenshots/norrsken-ok.png' });
+  await page.screenshot({ path: path.join(os.tmpdir(), 'norrsken-ok.png') });
   if (faut.length) { console.error(faut.join('\n')); process.exitCode = 1; }
   else console.log('navigateur : Norrsken démarre');
 } finally {
