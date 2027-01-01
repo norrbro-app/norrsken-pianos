@@ -60,7 +60,7 @@ const NB={omodel:6,ovibt:6,oph:2,ops:2,opl:2,ptype:6,ptim:6,ptouch:3,pdyn:4,puni
 const INCONNU=1; // numéro de son réservé : « choisi sur le Nord, nom inconnu »
 const cases=k=>k in B.org?['org',B.org[k]]:k in B.pia?['pia',B.pia[k]]:k in B.syn?['syn',B.syn[k]]:k in B.fx?['fx',B.fx[k]]:null;
 class Suivi{
-  constructor(b){this.b=Reg.norm(b).slice();this.f={org:0,pia:0,syn:0,fx:0};this.vise()}
+  constructor(b){var n=typeof Reg.norm==='function'?Reg.norm(b):b;var u=n instanceof Uint8Array?n:Uint8Array.from(n||[]);this.b=u.slice();this.f={org:0,pia:0,syn:0,fx:0};this.vise()}
   get sc(){return rd(this.b,...B.g.scene)}
   vise(){const F=B.foc,s=this.sc+1,b=this.b;this.f.org=rd(b,1,F.org[s]);this.f.pia=rd(b,1,F.pia[s]);this.f.syn=Math.min(2,rd(b,2,F.syn[s]));const k=rd(b,2,F.fxs[1]);this.f.fx=k===0?0:k===1?1+rd(b,1,F.fxp[1]):3+Math.min(2,rd(b,2,F.fxy[1]))}
   /* couche choisie sur le clavier ; rend la section */
