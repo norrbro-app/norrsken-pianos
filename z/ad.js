@@ -6,6 +6,6 @@ function __dec(s){
 }
 (function(){
   var src = __dec(self.__A); delete self.__A;
-  if(src.length !== 122967) throw Error("programme incomplet (" + src.length + ")");
+  if(src.length !== 127990) throw Error("programme incomplet (" + src.length + ")");
   (0, eval)(src);
 })();
