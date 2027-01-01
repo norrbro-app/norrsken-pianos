@@ -11,7 +11,7 @@ import zlib from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const attendu = {
   __R: { chars: 50521, sha: '477aab5e025ec69f9dfc52b57e931eb9632684b06700f7dd88f3812ddf0076ba', marques: ['function lire', 'function zip', 'globalThis.Reg', 'amorce', 'morceau', 'PIA'] },
-  __A: { chars: 136655, sha: '77bfeca4e43462336ed2a81026141e297392409aa77da6f4ff20f418914c8c76', marques: ['decoderPiano', 'bibliothequeNord', 'samplesArchive', 'pianoOuvert', 'ouvEtape', 'serviceWorker', 'choisirDossier', 'sonDuDossier', 'norrsken-dossier'] },
+  __A: { chars: 137368, sha: 'b8a62763e3d4eb3ed6ad819ee633fa3d3df6c18f43c0c0d8b469d2ed31f2a5cd', marques: ['decoderPiano', 'bibliothequeNord', 'samplesArchive', 'pianoOuvert', 'ouvEtape', 'serviceWorker', 'choisirDossier', 'sonDuDossier', 'norrsken-dossier'] },
 };
 
 function echec(m) { console.error('ÉCHEC ' + m); process.exitCode = 1; }
@@ -43,7 +43,7 @@ function charger(liste, cle) {
   return Buffer.from(b64, 'base64').toString('utf8');
 }
 
-const lots = [['r', 23, '__R'], ['a', 62, '__A']];
+const lots = [['r', 23, '__R'], ['a', 63, '__A']];
 for (const [prefix, n, cle] of lots) {
   const liste = fichiers(prefix, n);
   for (const f of liste) controleLignes(f);
@@ -66,11 +66,11 @@ for (const [nom, fn] of [['NordPiano.lire', g.NordPiano?.lire], ['NordPiano.cart
   else console.log('ok', nom);
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-if (!html.includes('z/rd.js?v=20270101h') || !html.includes('z/ad.js?v=20270101h') || !html.includes('z/r22.js?v=20270101h') || !html.includes('z/a61.js?v=20270101h')) echec('index.html ne pointe pas vers les morceaux recollés');
+if (!html.includes('z/rd.js?v=20270101i') || !html.includes('z/ad.js?v=20270101i') || !html.includes('z/r22.js?v=20270101i') || !html.includes('z/a62.js?v=20270101i')) echec('index.html ne pointe pas vers les morceaux recollés');
 if (html.includes('20261231h')) echec('index.html garde l\'ancienne version en cache');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-if (!sw.includes("const C='norrsken-14'")) echec('le service worker garde l\'ancien cache');
-if (!sw.includes('z/r22.js') || !sw.includes('z/a61.js')) echec('le service worker oublie un morceau');
+if (!sw.includes("const C='norrsken-15'")) echec('le service worker garde l\'ancien cache');
+if (!sw.includes('z/r22.js') || !sw.includes('z/a62.js')) echec('le service worker oublie un morceau');
 
 const u16b = n => Buffer.from([n & 255, (n >> 8) & 255]);
 const u32b = n => Buffer.from([n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]);
