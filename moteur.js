@@ -246,9 +246,8 @@ class Moteur extends AudioWorkletProcessor{
     let b=null;for(const q of this.v)if(!q.on){b=q;break}if(!b){let bs=1e9;for(const q of this.v){const s=(q.rel?0:q.held?1e6:2e6)+q.amp*1e5+q.age*1e-3;if(s<bs){bs=s;b=q}}}
     b.start(L,key,n,v,g,L.kind);b.pl=L.pl;b.pr=L.pr;b.env.v=0;b.env.on();b.mod.on();b.oe.on();const glide=P.glide>.01&&L.gl!=null;b.pn=glide?L.gl:n;L.gl=n;
     for(let i=0;i<24;i++)b.ph[i]=L.kind==='syn'?Math.random():0;
-    const set=L.kind==='pia'?PIA[P.model]??P.model:P.osc===3?P.smp:null;b.z=null;
-    if(typeof set==='string'){const so=L.kind==='syn'?P.sopt|0:0;if(so===1||so===2)b.v=v=.8;b.z=zone(set,n,v);b.nord=set.startsWith('u:');b.pos=L.kind==='syn'&&b.z?Math.min(b.z.l.length*.3,(so>1?.07:0)*b.z.sr):0;if(!b.z){b.on=false;return}}
-    b.mdl=typeof set==='number'?set:-1;if(b.mdl===0)this.pluck(b)}
+    const reel=L.kind==='pia'||P.osc===3,set=reel?(L.kind==='pia'?(typeof P.model==='string'?P.model:''):(typeof P.smp==='string'&&P.smp.startsWith('u:')?P.smp:'')):null;
+    b.z=null;b.mdl=-1;if(reel){if(!set){b.on=false;return}const so=L.kind==='syn'?P.sopt|0:0;if(so===1||so===2)b.v=v=.8;b.z=zone(set,n,v);b.nord=set.startsWith('u:');b.pos=L.kind==='syn'&&b.z?Math.min(b.z.l.length*.3,(so>1?.07:0)*b.z.sr):0;if(!b.z){b.on=false;return}}}
   untrig(L,key,S){if(L.org){for(const n of[key+this.g.trans+(L.p.oct|0)*12])L.org.off(n,S);return}
     if(L.kind==='syn'&&L.p.mode){L.held=L.held.filter(h=>h.key!==key);const pr=L.p.prio|0,h=L.held.length?L.held.reduce((a,b)=>pr===1?b.n<a.n?b:a:pr===2?b.n>a.n?b:a:b):null;if(h&&(!L.p.arp||L.p.arpm===2)){for(const q of this.v)if(q.on&&q.L===L&&q.key===key&&!q.rel){q.key=h.key;q.n=h.n;if(L.p.mode===1&&0)q.env.on()}return}}
     for(const v of this.v)if(v.on&&v.L===L&&v.key===key&&!v.rel){if(S||v.sost)v.held=true;else this.rel(v)}}

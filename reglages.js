@@ -127,6 +127,7 @@ async function lire(files,dit=()=>{}){const out=[];for(const f of files){if(/\.n
     const tout=await zip(f);await dit(`Catalogue : ${tout.length} fichiers`);for(const e of tout){const m=e.name.match(/([^/]+)\.(nsmp\d?|npno)$/i);if(m){const n=m[2][0]==='n'&&/npno/i.test(m[2])?m[1].replace(/_/g,' '):m[1];NOMS[numero(n)]=n}}
     const l=tout.filter(e=>/\.ns4p$/i.test(e.name)&&!/(^|\/)(__MACOSX|\._)/.test(e.name));for(let i=0;i<l.length;i++){const x=head(l[i].name,await body(f,l[i]));if(x)out.push(x);await dit(`Lecture des programmes, ${i+1} sur ${l.length}`)}}return out}
 /* un programme lu directement sur le clavier, ou repris de Norrbro */
+function volCC(v){if(!(v>0.002))return 0;let b=1,e=1e9;for(let i=1;i<N4.TAB.vol.length;i++){const s=N4.TAB.vol[i];if(!s||/coup/.test(s))continue;const g=Math.sqrt(10**(num(String(s).replace('−','-'))/20)*.62),d=Math.abs(g-v);if(d<e){e=d;b=i}}return b}
 function fiche(id,n,b){const[,k,s]=id.split('-'),v=k==='L',x=decode(b,n,v?'Mode Live':'Mon Nord');x.id=id;x.pos=v?'L1'+(+s+1):'ABCDEFGH'[k]+((s>>3)+1)+((s&7)+1);return x}
-globalThis.Reg={abpm,FX:Object.keys(FX),BRUT,fiche,NOMS,numero,nomSon,nomConnu,LAYERS,DV,SY,DEF,WAV,DIG,FMN,SMP,PIA,DB,full,slim,USINE,lire,decode,zip,corps,amorce,lieu,morceau,GROS,B:N4.B};
+globalThis.Reg={abpm,FX:Object.keys(FX),BRUT,fiche,NOMS,numero,nomSon,nomConnu,LAYERS,DV,SY,DEF,WAV,DIG,FMN,SMP,PIA,DB,full,slim,USINE,lire,decode,zip,corps,amorce,lieu,morceau,GROS,volCC,B:N4.B};
 })();

@@ -6,6 +6,6 @@ function __dec(s){
 }
 (function(){
   var src = __dec(self.__R); delete self.__R;
-  if(src.length !== 50521) throw Error("reglages incomplet (" + src.length + ")");
+  if(src.length !== 50779) throw Error("reglages incomplet (" + src.length + ")");
   (0, eval)(src);
 })();
