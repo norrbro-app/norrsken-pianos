@@ -246,8 +246,9 @@ class Moteur extends AudioWorkletProcessor{
     let b=null;for(const q of this.v)if(!q.on){b=q;break}if(!b){let bs=1e9;for(const q of this.v){const s=(q.rel?0:q.held?1e6:2e6)+q.amp*1e5+q.age*1e-3;if(s<bs){bs=s;b=q}}}
     b.start(L,key,n,v,g,L.kind);b.pl=L.pl;b.pr=L.pr;b.env.v=0;b.env.on();b.mod.on();b.oe.on();const glide=P.glide>.01&&L.gl!=null;b.pn=glide?L.gl:n;L.gl=n;
     for(let i=0;i<24;i++)b.ph[i]=L.kind==='syn'?Math.random():0;
-    const reel=L.kind==='pia'||P.osc===3,set=reel?(L.kind==='pia'?(typeof P.model==='string'?P.model:''):(typeof P.smp==='string'&&P.smp.startsWith('u:')?P.smp:'')):null;
-    b.z=null;b.mdl=-1;if(reel){if(!set){b.on=false;return}const so=L.kind==='syn'?P.sopt|0:0;if(so===1||so===2)b.v=v=.8;b.z=zone(set,n,v);b.nord=set.startsWith('u:');b.pos=L.kind==='syn'&&b.z?Math.min(b.z.l.length*.3,(so>1?.07:0)*b.z.sr):0;if(!b.z){b.on=false;return}}}
+    const set=L.kind==='pia'?PIA[P.model]??P.model:P.osc===3?P.smp:null;b.z=null;
+    if(typeof set==='string'){const so=L.kind==='syn'?P.sopt|0:0;if(so===1||so===2)b.v=v=.8;b.z=zone(set,n,v);b.pos=L.kind==='syn'&&b.z?Math.min(b.z.l.length*.3,(so>1?.07:0)*b.z.sr):0;if(!b.z){b.on=false;return}}
+    b.mdl=typeof set==='number'?set:-1;if(b.mdl===0)this.pluck(b)}
   untrig(L,key,S){if(L.org){for(const n of[key+this.g.trans+(L.p.oct|0)*12])L.org.off(n,S);return}
     if(L.kind==='syn'&&L.p.mode){L.held=L.held.filter(h=>h.key!==key);const pr=L.p.prio|0,h=L.held.length?L.held.reduce((a,b)=>pr===1?b.n<a.n?b:a:pr===2?b.n>a.n?b:a:b):null;if(h&&(!L.p.arp||L.p.arpm===2)){for(const q of this.v)if(q.on&&q.L===L&&q.key===key&&!q.rel){q.key=h.key;q.n=h.n;if(L.p.mode===1&&0)q.env.on()}return}}
     for(const v of this.v)if(v.on&&v.L===L&&v.key===key&&!v.rel){if(S||v.sost)v.held=true;else this.rel(v)}}
@@ -266,11 +267,10 @@ class Moteur extends AudioWorkletProcessor{
       const t=A.op-->0?A.lv||1:0;A.g+=(t-A.g)*k;A.pl+=((A.tl??1)-A.pl)*.004;A.pr+=((A.tr??1)-A.pr)*.004;l[i]*=A.g*A.pl;r[i]*=A.g*A.pr}}
 
   piano(v,L,a,n){ // un sous-bloc de n échantillons
-    const P=L.p,pit=2**((this.bs*(P.bnd?2:0)+this.g.tune/100)/12),nord=!!v.nord,dyn=(P.dync|0)/3;
-    const vv=dyn?.85-(.85-v.v)*(v.v<.85?1-.55*dyn:1):v.v;let e=(nord?v.g*(.3+.7*vv):v.g*(.12+.88*vv**1.35))*(this.soft?.6:1);
-    if(v.rel){const h=!nord&&v.n>88&&v.z&&P.model<2;const base=nord?(v.n<48?.48:v.n<78?.3:.14):(v.n<45?.13:.085);const r=(P.softrel?base*(nord?2.5:3.8):base);v.dmp=(v.dmp??1)*(h?1:Math.exp(-n/SR/r))}else v.dmp=1;
+    const P=L.p,pit=2**((this.bs*(P.bnd?2:0)+this.g.tune/100)/12);const vv=P.dync?.85-(.85-v.v)*(v.v<.85?1-.26*P.dync:1):v.v;let e=v.g*(.12+.88*vv**1.35)*(this.soft?.6:1);
+    if(v.rel){const h=v.n>88&&v.z&&P.model<2;const r=P.softrel?.32:v.n<45?.13:.085;v.dmp=(v.dmp??1)*(h?1:Math.exp(-n/SR/r))}else v.dmp=1;
     const g0=v.amp,g1=e*v.dmp*(v.kill?0:1);v.amp=g1;const l=L.L,r=L.R;let sp=(v.n-64)/90;
-    if(v.z){const z=v.z,st=2**((v.n-z.r)/12)*z.sr/SR*pit,b=z.l,c=z.rr,gg=z.g,lc=nord?1:clamp(.18+v.v*1.1,0,1),two=!nord&&P.uni?[0,1.0022,1.0038,1.006][P.uni|0]||1.0035:0;let p=v.pos;
+    if(v.z){const z=v.z,st=2**((v.n-z.r)/12)*z.sr/SR*pit,b=z.l,c=z.rr,gg=z.g,lc=clamp(.18+v.v*1.1,0,1),two=P.uni?[0,1.0022,1.0038,1.006][P.uni|0]||1.0035:0;let p=v.pos;
       for(let i=0;i<n;i++){if(!z.le&&p>=b.length-4){v.on=false;break}if(z.le&&p>=z.le)p-=z.le-z.ls;let x=herm(b,p,z.ls,z.le),y=c?herm(c,p,z.ls,z.le):x;if(two){const q=Math.min(b.length-4,p*two);x=(x+herm(b,q,0,0)*.8)*.75;const u=Math.max(0,p*(2-two));y=(y+herm(c||b,u,0,0)*.8)*.75}
         v.lp1+=(x-v.lp1)*lc;v.lp2+=(y-v.lp2)*lc;const g=(g0+(g1-g0)*i/n)*gg;l[a+i]+=v.lp1*g*(c?1:1-sp*.35);r[a+i]+=v.lp2*g*(c?1:1+sp*.35);p+=st}v.pos=p}
     else if(v.mdl===0){const T_=v.kn/pit,M=4095,b=v.ks,k=v.n,fb=v.rel?.9:.9985-.000028*Math.max(0,k-40)*Math.max(0,k-40)*.35,pk=Math.max(2,T_*.17),d1=T_-1,i1=d1|0,fr=d1-i1;
